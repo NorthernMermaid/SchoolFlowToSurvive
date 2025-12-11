@@ -1,0 +1,21 @@
+{% extends "planner/base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Школы и кружки</h2>
+  <a class="btn btn-success" href="{% url 'planner:school-create' %}">Добавить</a>
+</div>
+
+<div class="row">
+  {% for s in schools %}
+    <div class="col-md-6 mb-3">
+      <div class="card p-3 card-mint">
+        <h5>{{ s.name }}</h5>
+        <p>{{ s.description|truncatechars:120 }}</p>
+        <p><small>Тип: {{ s.get_type_display }}</small></p>
+      </div>
+    </div>
+  {% empty %}
+    <p>Школы не найдены</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "planner/base.html" %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-7">
+
+    <!-- Ближайшие занятия -->
+    <div class="card p-3 mb-3 card-mint">
+      <h4>Ближайшие занятия</h4>
+      <ul class="list-group">
+        {% for l in upcoming_lessons %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>
+              {% if l.subject %}
+                {{ l.subject.name }}
+              {% else %}
+                {{ l.title }}
+              {% endif %}
+            </strong><br>
+            <small>{{ l.date }} {{ l.start_time }} — {{ l.end_time }} • {{ l.school.name }}</small>
+          </div>
+
+          {% if l.is_online %}
+            <span class="badge bg-success">{{ l.priority }}</span>
+          {% else %}
+            <span class="badge bg-secondary">{{ l.priority }}</span>
+          {% endif %}
+        </li>
+        {% empty %}
+        <li class="list-group-item">Нет ближайших занятий</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Домашние задания -->
+    <div class="card p-3 card-mint">
+      <h4>Домашние задания</h4>
+      <ul class="list-group">
+        {% for hw in pending_homeworks %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ hw.title }}</strong> —
+            {% if hw.lesson.subject %}
+              {{ hw.lesson.subject.name }}
+            {% else %}
+              {{ hw.lesson.title }}
+            {% endif %}
+            <div><small>До: {{ hw.due_date }}</small></div>
+          </div>
+
+          <div>
+            <button class="btn btn-sm btn-outline-success"
+                    data-hw="{{ hw.id }}"
+                    onclick="toggleHomework({{ hw.id }})">
+              Отметить
+            </button>
+          </div>
+        </li>
+        {% empty %}
+        <li class="list-group-item">Нет задач</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Правая колонка -->
+  <div class="col-md-5">
+    <div class="card p-3 card-mint">
+      <h4>Короткая статистика</h4>
+      <p>Здесь позже будут графики успеваемости и подсказки.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleHomework(id) {
+  fetch("{% url 'planner:homework-toggle' 0 %}".replace('/0/', '/' + id + '/'), {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': '{{ csrf_token }}',
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      location.reload();
+    } else {
+      alert('Ошибка');
+    }
+  });
+}
+</script>
+{% endblock %}

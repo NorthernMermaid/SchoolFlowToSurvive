@@ -1,0 +1,9 @@
+envdjango/
+__pycache__/
+*.pyc
+db.sqlite3
+/media/
+*.sqlite3
+.DS_Store
+.vscode/
+.env

@@ -1,0 +1,18 @@
+{% extends "planner/base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h2>Дневник</h2>
+  <a class="btn btn-success" href="{% url 'planner:diary-create' %}">Добавить запись</a>
+</div>
+
+{% for e in entries %}
+  <div class="card p-3 mb-2 card-mint">
+    <div class="d-flex justify-content-between">
+      <div><strong>{{ e.child }}</strong> — {{ e.date }} • {{ e.get_mood_display }}</div>
+    </div>
+    <div class="mt-2">{{ e.text }}</div>
+  </div>
+{% empty %}
+  <p>Нет записей</p>
+{% endfor %}
+{% endblock %}
